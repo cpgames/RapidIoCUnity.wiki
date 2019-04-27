@@ -4,8 +4,8 @@ Below is a simple tutorial on getting started with RapidMVC. It is based off of 
 
 2. Create new scene, let's call it RapidTutorialScene.
 
-3. Because RapidMVC is ideally suited for multi-scene setups, I prefer to organize everything in folders labeled by their individual scene names, like so:
-![Folder structure](https://github.com/cpgames/RapidMVCUnity/blob/master/doc/FolderStructure.png)
+3. Because RapidMVC is ideally suited for multi-scene setups, I prefer to organize everything in folders labeled by their individual scene names, like so:  
+![Folder structure](https://github.com/cpgames/RapidMVCUnity/blob/master/doc/FolderStructure.png)  
 
 If you've noticed I've also created some extra folders:
 * view - scripts deriving from ComponentView.
@@ -62,9 +62,15 @@ public class RapidTutorialSceneView : MainSceneView
         base.MapBindings();
         Rapid.Bind<UpdateSphereSignal>(ContextName);
     }
+
+    protected override void UnmapBindings()
+    {
+        base.UnmapBindings();
+        Rapid.Unbind<UpdateSphereSignal>(ContextName);
+    }
 }
 ```
-Notice the required `base.MapBindings();` call, it's only required for the MainSceneView as it binds important signals itself.
+Notice the required `base.MapBindings();` call, it's only required for the MainSceneView as it binds important signals itself. Also not the `UnmapBindings` method. Because Rapid's contexts are auto-generated and auto-destroyed, it is important to remember to clean up all binded data once the scene is unloaded.  
 When we pass UpdateSphereSignal as a generic argument, Rapid will call an empty constructor and create a new instance of UpdateSphereSignal under the hood. Also specifying ContextName parameter, makes binding local. If we were to call it parameterless: `Rapid.Bind<UpdateSphereSignal>();`, UpdateSphereSignal will be bound to Root context. For more information on Contexts, see documentation [here](https://github.com/cpgames/RapidMVC/wiki/Contexts-and-Bindings).  
 
 11. Now that our signal is binded, lets create an injected property in SphereView:
@@ -98,6 +104,7 @@ public class SphereView : ComponentModelView<SphereModel>
     public void OnUpdateSphere(SphereModel model)
     {
         Model = model;
+        UpdateModel();
     }
 
     protected override void UpdateModel()
@@ -119,8 +126,8 @@ public class SphereControllerView : ComponentView
     private readonly SphereModel _model = new SphereModel();
     private float _timeIntoAnimation = 0f;
 
-    public float updateInterval = 3.0f;
-    public float animationDuration = 30.0f;
+    public float updateInterval = 1.0f;
+    public float animationDuration = 10.0f;
     public Color colorStart = Color.white;
     public Color colorEnd = Color.red;
     public float sizeStart = 1.0f;
@@ -141,6 +148,20 @@ public class SphereControllerView : ComponentView
         UpdateSphereSignal.Dispatch(_model);
         yield return new WaitForSeconds(updateInterval);
         _timeIntoAnimation = (_timeIntoAnimation + updateInterval) % animationDuration;
+        StartCoroutine(UpdateSphereModel());
     }
 }
 ```
+14. Now our coding is complete. Let's setup a scene in Unity. Create a new gameobject, call it "Scene". Add "RapidTutorialSceneView" component to it. This will be our root object in every scene and every view that needs to find the local context, needs to be parented to it. Lets parent existing camera and light to it as well for convenience.  
+Create a sphere child (right-click on Scene, 3D Object->Sphere). Add SphereView component to your sphere. Finally attach SphereControllerView component to your Scene object.  
+Your scene hierarchy should look like this:  
+![Scene Hierarchy](https://github.com/cpgames/RapidMVCUnity/blob/master/doc/SceneSetup.PNG)  
+Your Scene components should look like this:  
+![Scene Components](https://github.com/cpgames/RapidMVCUnity/blob/master/doc/SceneComponents.PNG)  
+Your Sphere components should look like this:  
+![Sphere Components](https://github.com/cpgames/RapidMVCUnity/blob/master/doc/SphereComponents.PNG)  
+
+15. Finally if you have everything setup correctly and press Play, your sphere should increase in 1s intervals and slowly become redder:  
+![Sphere](https://github.com/cpgames/RapidMVCUnity/blob/master/doc/Sphere.PNG)  
+
+This is the end of this tutorial. Rapid may seem like overly complicated for doing something as simple as we've covered in this tutorial, however once the project increases in size and complexity, the rigid structure provided can be very helpful for keeping your code manageable.
