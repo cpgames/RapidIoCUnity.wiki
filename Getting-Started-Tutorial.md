@@ -1,11 +1,11 @@
-Below is a simple tutorial on getting started with RapidMVC. It is based off of BasicExample in the Unity project. It will help you learn the basics of RapidMVC dependency injection, signal mapping, modelView, and scene setup.
+Below is a simple tutorial on getting started with RapidIoC. It is based off of BasicExample in the Unity project. It will help you learn the basics of RapidIoC dependency injection, signal mapping, modelView, and scene setup.
 
-1. Let's create a new project and import RapidMVCUnity.unitypackage.
+1. Let's create a new project and import RapidIoCUnity.unitypackage.
 
 2. Create new scene, let's call it RapidTutorialScene.
 
-3. Because RapidMVC is ideally suited for multi-scene setups, I prefer to organize everything in folders labeled by their individual scene names, like so:  
-![Folder structure](https://github.com/cpgames/RapidMVCUnity/blob/master/doc/FolderStructure.png)  
+3. Because RapidIoC is ideally suited for multi-scene setups, I prefer to organize everything in folders labeled by their individual scene names, like so:  
+![Folder structure](https://github.com/cpgames/RapidIoCUnity/blob/master/doc/FolderStructure.png)  
 
 If you've noticed I've also created some extra folders:
 * view - scripts deriving from ComponentView.
@@ -16,9 +16,9 @@ You are however welcome to organize folders however you like, but I found that t
 
 4. Open "view" folder we've just created, and create a new script "RapidTutorialSceneView", this will be our main (and only) scene in this tutorial.
 
-5. Open RapidTutorialSceneView in your IDE, and modify your scene view to derive from cpGames.core.RapidMVC.MainSceneView, you can remove auto-generated Start and Update functions. It should look something like this: 
+5. Open RapidTutorialSceneView in your IDE, and modify your scene view to derive from cpGames.core.RapidIoC.MainSceneView, you can remove auto-generated Start and Update functions. It should look something like this: 
 ```
-using cpGames.core.RapidMVC; 
+using cpGames.core.RapidIoC; 
 public class RapidTutorialSceneView : MainSceneView 
 { 
 }
@@ -34,7 +34,7 @@ public class SphereModel
 ```
 7. Now open SphereView. This will be our ComponentModelView. It will accept SphereModel as a generic argument. When the model is updated, it will update the sphere's color and size:
 ```
-using cpGames.core.RapidMVC;
+using cpGames.core.RapidIoC;
 using UnityEngine;
 public class SphereView : ComponentModelView<SphereModel>
 {
@@ -49,12 +49,12 @@ public class SphereView : ComponentModelView<SphereModel>
 
 9. This will be our signal that notifies any listeners that new SphereModel is being issued. Derive it from a generic Signal with a SphereModel parameter:
 ```
-using cpGames.core.RapidMVC;
+using cpGames.core.RapidIoC;
 public class UpdateSphereSignal : Signal<SphereModel> { }
 ```
 10. Now we've created a signal, but to be able to inject it into SphereView, we must first bind it to context. Open again your RapidTutorialSceneView. This is a good place to bind your data as soon as the scene loads. For convenience, SceneView already provides an overridable function for that called MapBindings - this is where we will bind the signal with the local context:
 ```
-using cpGames.core.RapidMVC;
+using cpGames.core.RapidIoC;
 public class RapidTutorialSceneView : MainSceneView
 {
     protected override void MapBindings()
@@ -71,11 +71,11 @@ public class RapidTutorialSceneView : MainSceneView
 }
 ```
 Notice the required `base.MapBindings();` call, it's only required for the MainSceneView as it binds important signals itself. Also not the `UnmapBindings` method. Because Rapid's contexts are auto-generated and auto-destroyed, it is important to remember to clean up all binded data once the scene is unloaded.  
-When we pass UpdateSphereSignal as a generic argument, Rapid will call an empty constructor and create a new instance of UpdateSphereSignal under the hood. Also specifying ContextName parameter, makes binding local. If we were to call it parameterless: `Rapid.Bind<UpdateSphereSignal>();`, UpdateSphereSignal will be bound to Root context. For more information on Contexts, see documentation [here](https://github.com/cpgames/RapidMVC/wiki/Contexts-and-Bindings).  
+When we pass UpdateSphereSignal as a generic argument, Rapid will call an empty constructor and create a new instance of UpdateSphereSignal under the hood. Also specifying ContextName parameter, makes binding local. If we were to call it parameterless: `Rapid.Bind<UpdateSphereSignal>();`, UpdateSphereSignal will be bound to Root context. For more information on Contexts, see documentation [here](https://github.com/cpgames/RapidIoC/wiki/Contexts-and-Bindings).  
 
 11. Now that our signal is binded, lets create an injected property in SphereView:
 ```
-using cpGames.core.RapidMVC;
+using cpGames.core.RapidIoC;
 using UnityEngine;
 public class SphereView : ComponentModelView<SphereModel>
 {
@@ -90,11 +90,11 @@ public class SphereView : ComponentModelView<SphereModel>
 }
 ```
 This lets Rapid know, that as soon UpdateSphereSignal is binded, it will be injected in all views with UpdateSphereSignal property.
-Notice that our `[Inject]` attribute is parameterless (it can also take keyData as a parameter to identify specific binding by a unique key, you can read more on keys [here](https://github.com/cpgames/RapidMVC/wiki/Keys-and-KeyFactories)). In this case empty keyData, means binding will be identified by its value type, i.e. UpdateSphereSignal type.  
+Notice that our `[Inject]` attribute is parameterless (it can also take keyData as a parameter to identify specific binding by a unique key, you can read more on keys [here](https://github.com/cpgames/RapidIoC/wiki/Keys-and-KeyFactories)). In this case empty keyData, means binding will be identified by its value type, i.e. UpdateSphereSignal type.  
 
-12. Now that our signal is injected, we still need to actually update the model. For that we will use [injected signal mapping](https://github.com/cpgames/RapidMVC/wiki/Injected-Signal-Mapping). Add OnUpdateSphere method that will update the SphereView's model with that from our signal:
+12. Now that our signal is injected, we still need to actually update the model. For that we will use [injected signal mapping](https://github.com/cpgames/RapidIoC/wiki/Injected-Signal-Mapping). Add OnUpdateSphere method that will update the SphereView's model with that from our signal:
 ```
-using cpGames.core.RapidMVC;
+using cpGames.core.RapidIoC;
 using UnityEngine;
 public class SphereView : ComponentModelView<SphereModel>
 {
@@ -114,12 +114,12 @@ public class SphereView : ComponentModelView<SphereModel>
     }
 }
 ```
-`OnUpdateSphere` will be called automatically every time UpdateSphereSignal is dispatched. As mentioned earlier, details on injected signal mapping can be found [here](https://github.com/cpgames/RapidMVC/wiki/Injected-Signal-Mapping).  
+`OnUpdateSphere` will be called automatically every time UpdateSphereSignal is dispatched. As mentioned earlier, details on injected signal mapping can be found [here](https://github.com/cpgames/RapidIoC/wiki/Injected-Signal-Mapping).  
 
 13. Finally we need to create a controller that will update our model. In the same "view" folder create SphereControllerView script. It should also inject UpdateSphereSignal, but this time it will dispatch it. We will tween sphereSize and sphereColor between two values in a loop:
 ```
 using System.Collections;
-using cpGames.core.RapidMVC;
+using cpGames.core.RapidIoC;
 using UnityEngine;
 public class SphereControllerView : ComponentView
 {
@@ -155,13 +155,13 @@ public class SphereControllerView : ComponentView
 14. Now our coding is complete. Let's setup a scene in Unity. Create a new gameobject, call it "Scene". Add "RapidTutorialSceneView" component to it. This will be our root object in every scene and every view that needs to find the local context, needs to be parented to it. Lets parent existing camera and light to it as well for convenience.  
 Create a sphere child (right-click on Scene, 3D Object->Sphere). Add SphereView component to your sphere. Finally attach SphereControllerView component to your Scene object.  
 Your scene hierarchy should look like this:  
-![Scene Hierarchy](https://github.com/cpgames/RapidMVCUnity/blob/master/doc/SceneSetup.PNG)  
+![Scene Hierarchy](https://github.com/cpgames/RapidIoCUnity/blob/master/doc/SceneSetup.PNG)  
 Your Scene components should look like this:  
-![Scene Components](https://github.com/cpgames/RapidMVCUnity/blob/master/doc/SceneComponents.PNG)  
+![Scene Components](https://github.com/cpgames/RapidIoCUnity/blob/master/doc/SceneComponents.PNG)  
 Your Sphere components should look like this:  
-![Sphere Components](https://github.com/cpgames/RapidMVCUnity/blob/master/doc/SphereComponents.PNG)  
+![Sphere Components](https://github.com/cpgames/RapidIoCUnity/blob/master/doc/SphereComponents.PNG)  
 
 15. Finally if you have everything setup correctly and press Play, your sphere should increase in 1s intervals and slowly become redder:  
-![Sphere](https://github.com/cpgames/RapidMVCUnity/blob/master/doc/Sphere.PNG)  
+![Sphere](https://github.com/cpgames/RapidIoCUnity/blob/master/doc/Sphere.PNG)  
 
 This is the end of this tutorial. Rapid may seem like overly complicated for doing something as simple as we've covered in this tutorial, however once the project increases in size and complexity, the rigid structure provided can be very helpful for keeping your code manageable.
