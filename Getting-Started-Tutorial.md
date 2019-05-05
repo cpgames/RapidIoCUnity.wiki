@@ -1,4 +1,4 @@
-Below is a simple tutorial on getting started with RapidIoC. It is based off of BasicExample in the Unity project. It will help you learn the basics of RapidIoC dependency injection, signal mapping, modelView, and scene setup.
+This is a simple tutorial on getting started with RapidIoC. It is based off of examples/GettingStartedExamplein the Unity project. It will help you learn the basics of RapidIoC dependency injection, signal mapping, and most importantly scene setup.
 
 1. Let's create a new project and import RapidIoCUnity.unitypackage.
 
